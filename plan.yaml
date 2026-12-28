@@ -1,0 +1,54 @@
+# The tracking plan: what each event means, when it is sent and what it must carry.
+# Types: string, number, integer, items. "is" gives the allowed values, "like" a pattern. A "?" at the end of a name means optional.
+rules:
+  - Every event has an event_id that is used once.
+  - No event carries an email address or a phone number.
+  - Nothing is sent before the visitor accepts, and nothing at all after "decline". Events from before the choice are sent after "accept".
+  - Value is price times quantity of all items. For a purchase it is the total the customer paid.
+  - One order is one purchase, also after a reload.
+item:
+  item_id: {type: string, like: "^WB\\d{4}$"}
+  item_name: {type: string}
+  item_brand: {type: string}
+  item_category: {type: string, is: [drills, gloves, fasteners]}
+  price: {type: number}
+  quantity: {type: integer}
+  index?: {type: integer}
+  item_list_id?: {type: string}
+events:
+  page_view:
+    when: A page is shown, also when the app changes the page without loading
+    page_path: {type: string, like: "^/[^?]*$"}
+    page_type: {type: string, is: [home, category, search, product, cart, checkout, thanks]}
+  search:
+    when: Results of a search are shown
+    search_term: {type: string}
+    results: {type: integer}
+  view_item_list:
+    when: A list with at least one product is shown
+    item_list_id: {type: string, like: "^(home_popular|search|category_[a-z]+)$"}
+    items: {type: items}
+  select_item:
+    when: A product is opened from a list
+    item_list_id: {type: string, like: "^(home_popular|search|category_[a-z]+)$"}
+    items: {type: items}
+  view_item: {when: A product page is shown, currency: &usd {type: string, is: [USD]}, value: &value {type: number}, items: &items {type: items}}
+  experiment_view:
+    when: A page with a test on it is shown. The variant is the one the visitor sees
+    experiment_id: {type: string, is: [delivery_badge]}
+    variant_id: {type: string, is: [control, fast_badge]}
+  add_to_cart: {when: A product is put in the cart, currency: *usd, value: *value, items: *items}
+  remove_from_cart: {when: A product is taken out of the cart, currency: *usd, value: *value, items: *items}
+  view_cart: {when: The cart is shown and not empty, currency: *usd, value: *value, items: *items}
+  begin_checkout: {when: The checkout page is shown, currency: *usd, value: *value, items: *items}
+  add_payment_info: {when: The customer continues to the payment provider, currency: *usd, value: *value, payment_type: {type: string, is: [card, invoice]}, items: *items}
+  purchase:
+    when: The thank-you page of a paid order is shown for the first time
+    transaction_id: {type: string, like: "^W\\d{5}$"}
+    currency: *usd
+    value: *value
+    tax: {type: number}
+    shipping: {type: number}
+    coupon?: {type: string}
+    items: *items
+  login: {when: A visitor logs in, method: {type: string, is: [email]}}

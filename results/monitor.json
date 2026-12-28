@@ -1,0 +1,20 @@
+{
+ "monitor": {
+  "found": "178 of 200",
+  "by_scope": {
+   "one browser": "109 of 130",
+   "all browsers": "69 of 70"
+  },
+  "median_hours": 7,
+  "runs_with_false_alarm": "24 of 400"
+ },
+ "simple_rule": {
+  "found": "96 of 200",
+  "by_scope": {
+   "one browser": "33 of 130",
+   "all browsers": "63 of 70"
+  },
+  "median_hours": 15,
+  "runs_with_false_alarm": "15 of 400"
+ }
+}

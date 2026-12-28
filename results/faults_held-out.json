@@ -1,0 +1,795 @@
+{
+ "summary": {
+  "set": "held-out",
+  "faults": 45,
+  "audit_found": 45,
+  "right_place": 43,
+  "schema_found": 8,
+  "harmless": 15,
+  "audit_false_alarms": 0,
+  "schema_false_alarms": 0,
+  "not_run": 0
+ },
+ "results": [
+  {
+   "id": "add-value-unit-price",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": true,
+   "note": "add_to_cart value is the unit price when more than one is added.",
+   "says": [
+    "page add_to_cart: value is 16.35, should be 81.75",
+    "page add_to_cart: value 16.35 is not the sum of the items 81.75",
+    "page add_to_cart: value is 12.6, should be 25.2",
+    "page add_to_cart: value is 10.4, should be 41.6"
+   ]
+  },
+  {
+   "id": "add-item-quantity-lost",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": true,
+   "note": "The add_to_cart item always says quantity 1.",
+   "says": [
+    "page add_to_cart: item quantity is 1, should be 5",
+    "page add_to_cart: value 81.75 is not the sum of the items 16.35",
+    "page add_to_cart: item quantity is 1, should be 2",
+    "page add_to_cart: item quantity is 1, should be 4"
+   ]
+  },
+  {
+   "id": "item-defaults-override",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": true,
+   "note": "Every item is recorded with quantity 1 even when the cart or order holds more.",
+   "says": [
+    "page add_to_cart: item quantity is 1, should be 5",
+    "page add_to_cart: value 81.75 is not the sum of the items 16.35",
+    "page view_cart: item quantity is 1, should be 5",
+    "page view_cart: value 81.75 is not the sum of the items 16.35"
+   ]
+  },
+  {
+   "id": "remove-single-unit",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": false,
+   "note": "Removing a line with several units records only one unit and its price.",
+   "says": [
+    "page remove_from_cart: value is 12.6, should be 37.8",
+    "page remove_from_cart: item quantity is 1, should be 3",
+    "page remove_from_cart: value is 10.4, should be 41.6",
+    "page remove_from_cart: item quantity is 1, should be 4"
+   ]
+  },
+  {
+   "id": "view-cart-when-empty",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": true,
+   "note": "view_cart is sent for an empty cart.",
+   "says": [
+    "page view_cart: sent 2 times although it happened 1 times",
+    "page view_cart: items is not items: []"
+   ]
+  },
+  {
+   "id": "payment-type-fixed-card",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": false,
+   "note": "Invoice customers are recorded as paying by card.",
+   "says": [
+    "page add_payment_info: payment_type is \"card\", should be \"invoice\""
+   ]
+  },
+  {
+   "id": "payment-after-leaving",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": false,
+   "note": "The page leaves before the timer fires, so add_payment_info is lost.",
+   "says": [
+    "page add_payment_info: sent 0 times, happened 1 times",
+    "page add_payment_info: sent 0 times, happened 2 times"
+   ]
+  },
+  {
+   "id": "purchase-guard-per-time",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": false,
+   "note": "Reloading the thank-you page sends the purchase and ads conversion again.",
+   "says": [
+    "page purchase: sent 3 times although it happened 2 times",
+    "server purchase: arrived but was not stored"
+   ]
+  },
+  {
+   "id": "purchase-guard-one-per-browser",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": false,
+   "note": "The browser never sends a second order, so it lacks a session and an ads conversion.",
+   "says": [
+    "page purchase: sent 1 times, happened 2 times"
+   ]
+  },
+  {
+   "id": "purchase-value-subtotal",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": false,
+   "note": "Purchase value is the subtotal and not what the customer paid.",
+   "says": [
+    "page purchase: value is 21.8, should be 31.98",
+    "page purchase: value is 99.95, should be 110.19",
+    "page purchase: value is 149.99, should be 165.36",
+    "page purchase: value is 54.25, should be 61.77"
+   ]
+  },
+  {
+   "id": "purchase-tax-shipping-swapped",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": false,
+   "note": "Tax and shipping are recorded in each other's place.",
+   "says": [
+    "page purchase: tax is 7.95, should be 2.23",
+    "page purchase: shipping is 2.23, should be 7.95",
+    "page purchase: tax is 0, should be 10.24",
+    "page purchase: shipping is 10.24, should be 0"
+   ]
+  },
+  {
+   "id": "purchase-coupon-from-discount",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": false,
+   "note": "Orders with a coupon record the discount amount as the coupon code.",
+   "says": [
+    "page purchase: coupon is \"5.43\", should be \"SAVE10\"",
+    "server purchase: order coupon is \"5.43\", should be \"SAVE10\""
+   ]
+  },
+  {
+   "id": "purchase-items-from-cart",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": true,
+   "note": "The cart is already emptied, so the purchase has no items.",
+   "says": [
+    "page purchase: items: 0 instead of 1",
+    "page purchase: items is not items: []",
+    "server purchase: order n is 0, should be 1"
+   ]
+  },
+  {
+   "id": "list-positions-sorted",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": false,
+   "note": "List positions follow price order while the page shows catalog order.",
+   "says": [
+    "page view_item_list: item item_id is \"WB1015\", should be \"WB1001\"",
+    "page view_item_list: item item_name is \"Lock washers, pack of 100\", should be \"Cordless drill 18V\"",
+    "page view_item_list: item item_brand is \"Norcraft\", should be \"Ridgeway\"",
+    "page view_item_list: item item_category is \"fasteners\", should be \"drills\""
+   ]
+  },
+  {
+   "id": "select-list-from-search",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": false,
+   "note": "A product opened from search results is credited to the home list.",
+   "says": [
+    "page select_item: item_list_id is \"home_popular\", should be \"search\"",
+    "page select_item: item item_list_id is \"home_popular\", should be \"search\""
+   ]
+  },
+  {
+   "id": "search-results-catalog-size",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": false,
+   "note": "Every search reports the whole catalog as its result count.",
+   "says": [
+    "page search: results is 18, should be 0",
+    "page search: results is 18, should be 1",
+    "page search: results is 18, should be 6",
+    "page search: results is 18, should be 2"
+   ]
+  },
+  {
+   "id": "search-term-url-encoded",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": false,
+   "note": "Terms with spaces or symbols are recorded percent-encoded.",
+   "says": [
+    "page search: search_term is \"dana.reed%40example.com\", should be \"[email]\"",
+    "page search: carries private data",
+    "server search: search_term is \"[email]\", should be \"dana.reed%40example.com\"",
+    "page search: search_term is \"drill%20bit\", should be \"drill bit\""
+   ]
+  },
+  {
+   "id": "page-path-with-query",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": true,
+   "note": "The search page path carries the query string.",
+   "says": [
+    "page page_view: page_path is \"/search?q=dana.reed%40example.com\", should be \"/search\"",
+    "page page_view: page_path is \"/search?q=wing\", should be \"/search\"",
+    "page page_view: page_path has the wrong form: \"/search?q=dana.reed%40example.com\"",
+    "page page_view: page_path has the wrong form: \"/search?q=wing\""
+   ]
+  },
+  {
+   "id": "consent-not-replayed",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": false,
+   "note": "After a reload or return from payment, a visitor who accepted is no longer tracked.",
+   "says": [
+    "page consent_update: says null, the visitor chose granted",
+    "tag page_view: in the data layer but never sent",
+    "tag view_item: in the data layer but never sent",
+    "tag experiment_view: in the data layer but never sent"
+   ]
+  },
+  {
+   "id": "login-method-is-address",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": true,
+   "note": "The login method holds the visitor's address, stored as a placeholder, instead of email.",
+   "says": [
+    "page login: method is \"dana.reed@example.com\", should be \"email\"",
+    "page login: method has a value outside the plan: \"dana.reed@example.com\"",
+    "page login: carries private data",
+    "server login: method is \"[email]\", should be \"dana.reed@example.com\""
+   ]
+  },
+  {
+   "id": "experiment-variant-truthiness",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": false,
+   "note": "Control visitors are recorded as having seen the badge.",
+   "says": [
+    "page experiment_view: variant_id is \"fast_badge\", should be \"control\""
+   ]
+  },
+  {
+   "id": "add-cumulative-quantity",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": false,
+   "note": "Adding a product already in the cart records the cart total and not the amount added.",
+   "says": [
+    "page add_to_cart: value is 37.8, should be 12.6",
+    "page add_to_cart: item quantity is 3, should be 1"
+   ]
+  },
+  {
+   "id": "checkout-event-on-pay",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": false,
+   "note": "begin_checkout is sent only when the customer pays, so abandoned checkouts are missing.",
+   "says": [
+    "page begin_checkout: sent 0 times, happened 1 times"
+   ]
+  },
+  {
+   "id": "client-id-not-persisted",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "tag",
+   "schema": false,
+   "note": "The client id is never stored, so every visitor's browser hits say unknown.",
+   "says": [
+    "tag *: wrong client id",
+    "server page_view: arrived but was not stored",
+    "server view_item: arrived but was not stored",
+    "server experiment_view: arrived but was not stored"
+   ]
+  },
+  {
+   "id": "value-rounded-to-dollars",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": true,
+   "note": "Event values are rounded to whole dollars.",
+   "says": [
+    "page view_item: value is 16, should be 16.35",
+    "page view_item: value 16 is not the sum of the items 16.35",
+    "page add_to_cart: value is 82, should be 81.75",
+    "page add_to_cart: value 82 is not the sum of the items 81.75"
+   ]
+  },
+  {
+   "id": "consent-default-granted",
+   "kind": "fault",
+   "made": "tag",
+   "audit": true,
+   "where": "tag",
+   "schema": false,
+   "note": "Events are sent before the visitor has chosen.",
+   "says": [
+    "tag *: 12 hits without consent",
+    "server *: 11 events stored without consent",
+    "tag *: 2 hits without consent",
+    "server *: 2 events stored without consent"
+   ]
+  },
+  {
+   "id": "queue-flushed-on-decline",
+   "kind": "fault",
+   "made": "tag",
+   "audit": true,
+   "where": "tag",
+   "schema": false,
+   "note": "Declining sends all the events that were waiting.",
+   "says": [
+    "tag *: 2 hits without consent",
+    "server *: 2 events stored without consent"
+   ]
+  },
+  {
+   "id": "queued-page-overwritten",
+   "kind": "fault",
+   "made": "tag",
+   "audit": true,
+   "where": "tag",
+   "schema": false,
+   "note": "Events held for late consent are recorded on the page where consent was given.",
+   "says": [
+    "tag page_view: page is http://127.0.0.1:59039/p/WB1008, should be http://127.0.0.1:59039/c/fasteners",
+    "tag view_item_list: page is http://127.0.0.1:59039/p/WB1008, should be http://127.0.0.1:59039/c/fasteners",
+    "tag page_view: page is http://127.0.0.1:59039/p/WB1008, should be http://127.0.0.1:59039/search?q=gloves",
+    "tag search: page is http://127.0.0.1:59039/p/WB1008, should be http://127.0.0.1:59039/search?q=gloves"
+   ]
+  },
+  {
+   "id": "falsy-params-dropped",
+   "kind": "fault",
+   "made": "tag",
+   "audit": true,
+   "where": "tag",
+   "schema": false,
+   "note": "Zero shipping and zero search results are missing from the record.",
+   "says": [
+    "tag purchase: shipping is \"\", should be 0",
+    "tag search: results is \"\", should be 0",
+    "server purchase: order shipping is \"\", should be 0"
+   ]
+  },
+  {
+   "id": "item-slots-zero-based",
+   "kind": "fault",
+   "made": "tag",
+   "audit": true,
+   "where": "server",
+   "schema": false,
+   "note": "The first item of every event is lost on the server.",
+   "says": [
+    "server view_item: items: 0 instead of 1",
+    "server add_to_cart: items: 0 instead of 1",
+    "server view_cart: items: 0 instead of 1",
+    "server begin_checkout: items: 0 instead of 1"
+   ]
+  },
+  {
+   "id": "list-items-capped",
+   "kind": "fault",
+   "made": "tag",
+   "audit": true,
+   "where": "tag",
+   "schema": false,
+   "note": "Lists, carts and orders longer than five items are cut short.",
+   "says": [
+    "tag view_item_list: items: 5 instead of 6"
+   ]
+  },
+  {
+   "id": "session-not-saved",
+   "kind": "fault",
+   "made": "tag",
+   "audit": true,
+   "where": "tag",
+   "schema": false,
+   "note": "Every full page load starts a new session.",
+   "says": [
+    "tag *: session id changes during the visit"
+   ]
+  },
+  {
+   "id": "client-id-keeps-quotes",
+   "kind": "fault",
+   "made": "tag",
+   "audit": true,
+   "where": "tag",
+   "schema": false,
+   "note": "Browser hits carry a quoted client id that does not match the order's client.",
+   "says": [
+    "tag *: wrong client id",
+    "server page_view: arrived but was not stored",
+    "server view_item: arrived but was not stored",
+    "server experiment_view: arrived but was not stored"
+   ]
+  },
+  {
+   "id": "send-batched-late",
+   "kind": "fault",
+   "made": "tag",
+   "audit": true,
+   "where": "tag",
+   "schema": false,
+   "note": "Events just before leaving the page, such as add_payment_info, are lost.",
+   "says": [
+    "tag page_view: page is http://127.0.0.1:59176/checkout, should be http://127.0.0.1:59176/p/WB1010",
+    "tag view_item: page is http://127.0.0.1:59176/checkout, should be http://127.0.0.1:59176/p/WB1010",
+    "tag experiment_view: page is http://127.0.0.1:59176/checkout, should be http://127.0.0.1:59176/p/WB1010",
+    "tag add_to_cart: page is http://127.0.0.1:59176/, should be http://127.0.0.1:59176/p/WB1010"
+   ]
+  },
+  {
+   "id": "ads-counts-payment-step",
+   "kind": "fault",
+   "made": "tag",
+   "audit": true,
+   "where": "tag",
+   "schema": false,
+   "note": "Ads records a conversion when the customer only continues to payment.",
+   "says": [
+    "tag purchase: ads got 2 conversions for 1 orders",
+    "tag purchase: ads got 4 conversions for 2 orders"
+   ]
+  },
+  {
+   "id": "server-purchase-not-replaced",
+   "kind": "fault",
+   "made": "server",
+   "audit": true,
+   "where": "server",
+   "schema": false,
+   "note": "Each order is stored twice, once from the server and once from the browser.",
+   "says": [
+    "server purchase: order counted more than once"
+   ]
+  },
+  {
+   "id": "server-purchase-always-wins",
+   "kind": "fault",
+   "made": "server",
+   "audit": true,
+   "where": "server",
+   "schema": false,
+   "note": "The browser purchase is rejected, so orders have no session or page.",
+   "says": [
+    "server purchase: arrived but was not stored"
+   ]
+  },
+  {
+   "id": "server-purchase-without-consent",
+   "kind": "fault",
+   "made": "server",
+   "audit": true,
+   "where": "server",
+   "schema": false,
+   "note": "Orders from visitors who never accepted are recorded.",
+   "says": [
+    "server *: 1 events stored without consent"
+   ]
+  },
+  {
+   "id": "quantity-kept-as-text",
+   "kind": "fault",
+   "made": "server",
+   "audit": true,
+   "where": "server",
+   "schema": false,
+   "note": "Item quantity is stored as a string.",
+   "says": [
+    "server view_item: item quantity is \"1\", should be 1",
+    "server add_to_cart: item quantity is \"5\", should be 5",
+    "server view_cart: item quantity is \"5\", should be 5",
+    "server begin_checkout: item quantity is \"5\", should be 5"
+   ]
+  },
+  {
+   "id": "currency-key-renamed",
+   "kind": "fault",
+   "made": "server",
+   "audit": true,
+   "where": "server",
+   "schema": false,
+   "note": "Browser events are stored without a currency field.",
+   "says": [
+    "server view_item: currency is \"\", should be \"USD\"",
+    "server view_item: cu is \"USD\", should be \"\"",
+    "server add_to_cart: currency is \"\", should be \"USD\"",
+    "server add_to_cart: cu is \"USD\", should be \"\""
+   ]
+  },
+  {
+   "id": "phone-scrub-eats-ids",
+   "kind": "fault",
+   "made": "server",
+   "audit": true,
+   "where": "server",
+   "schema": false,
+   "note": "Order numbers look like phone numbers to the scrubber and are destroyed.",
+   "says": [
+    "server add_to_cart: arrived but was not stored",
+    "server page_view: arrived but was not stored",
+    "server begin_checkout: arrived but was not stored",
+    "server view_item: arrived but was not stored"
+   ]
+  },
+  {
+   "id": "dedup-too-broad",
+   "kind": "fault",
+   "made": "server",
+   "audit": true,
+   "where": "server",
+   "schema": false,
+   "note": "Real repeat actions on the same page are thrown away as duplicates.",
+   "says": [
+    "server add_to_cart: arrived but was not stored",
+    "server remove_from_cart: arrived but was not stored",
+    "server page_view: arrived but was not stored",
+    "server search: arrived but was not stored"
+   ]
+  },
+  {
+   "id": "item-split-on-comma",
+   "kind": "fault",
+   "made": "server",
+   "audit": true,
+   "where": "server",
+   "schema": false,
+   "note": "Product names containing a comma are cut off.",
+   "says": [
+    "server view_item_list: item item_name is \"Lock washers\", should be \"Lock washers, pack of 100\"",
+    "server view_item_list: item undefined is \"ack of 100\", should be \"\"",
+    "server view_item: item item_name is \"Hex bolt M8\", should be \"Hex bolt M8, pack of 50\"",
+    "server view_item: item undefined is \"ack of 50\", should be \"\""
+   ]
+  },
+  {
+   "id": "numbers-parsed-as-integers",
+   "kind": "fault",
+   "made": "server",
+   "audit": true,
+   "where": "server",
+   "schema": false,
+   "note": "Value, tax and shipping lose their cents.",
+   "says": [
+    "server view_item: value is 16, should be 16.35",
+    "server add_to_cart: value is 81, should be 81.75",
+    "server view_cart: value is 81, should be 81.75",
+    "server begin_checkout: value is 81, should be 81.75"
+   ]
+  },
+  {
+   "id": "client-id-from-session",
+   "kind": "fault",
+   "made": "server",
+   "audit": true,
+   "where": "server",
+   "schema": false,
+   "note": "The session id is stored as the client id.",
+   "says": [
+    "server page_view: arrived but was not stored",
+    "server view_item: arrived but was not stored",
+    "server experiment_view: arrived but was not stored",
+    "server add_to_cart: arrived but was not stored"
+   ]
+  },
+  {
+   "id": "h-value-operand-order",
+   "kind": "harmless",
+   "made": "page",
+   "audit": false,
+   "where": null,
+   "schema": false,
+   "note": "Multiplication order does not change the value.",
+   "says": []
+  },
+  {
+   "id": "h-purchase-param-order",
+   "kind": "harmless",
+   "made": "page",
+   "audit": false,
+   "where": null,
+   "schema": false,
+   "note": "Only the order of the parameters changes.",
+   "says": []
+  },
+  {
+   "id": "h-purchase-item-key-order",
+   "kind": "harmless",
+   "made": "page",
+   "audit": false,
+   "where": null,
+   "schema": false,
+   "note": "Only the order of the item overrides changes.",
+   "says": []
+  },
+  {
+   "id": "h-purchase-guard-null-check",
+   "kind": "harmless",
+   "made": "page",
+   "audit": false,
+   "where": null,
+   "schema": false,
+   "note": "The stored flag is always '1', so both checks agree.",
+   "says": []
+  },
+  {
+   "id": "h-select-index-lookup",
+   "kind": "harmless",
+   "made": "page",
+   "audit": false,
+   "where": null,
+   "schema": false,
+   "note": "The position found by lookup equals the loop index.",
+   "says": []
+  },
+  {
+   "id": "h-thanks-clear-after-track",
+   "kind": "harmless",
+   "made": "page",
+   "audit": false,
+   "where": null,
+   "schema": false,
+   "note": "The purchase is built from the order, so emptying the cart later changes nothing.",
+   "says": []
+  },
+  {
+   "id": "h-cart-empty-wording",
+   "kind": "harmless",
+   "made": "page",
+   "audit": false,
+   "where": null,
+   "schema": false,
+   "note": "Only the empty cart message changes.",
+   "says": []
+  },
+  {
+   "id": "h-subtotal-loop",
+   "kind": "harmless",
+   "made": "page",
+   "audit": false,
+   "where": null,
+   "schema": false,
+   "note": "The loop computes the same rounded sum.",
+   "says": []
+  },
+  {
+   "id": "h-grid-spacing",
+   "kind": "harmless",
+   "made": "page",
+   "audit": false,
+   "where": null,
+   "schema": false,
+   "note": "Only styling changes.",
+   "says": []
+  },
+  {
+   "id": "h-tags-start-later",
+   "kind": "harmless",
+   "made": "page",
+   "audit": false,
+   "where": null,
+   "schema": false,
+   "note": "Early events still wait in the data layer until the tags start.",
+   "says": []
+  },
+  {
+   "id": "h-manager-debug-log",
+   "kind": "harmless",
+   "made": "tag",
+   "audit": false,
+   "where": null,
+   "schema": false,
+   "note": "An extra console line changes no hit.",
+   "says": []
+  },
+  {
+   "id": "h-manager-rename-queue",
+   "kind": "harmless",
+   "made": "tag",
+   "audit": false,
+   "where": null,
+   "schema": false,
+   "note": "Only variable names change.",
+   "says": []
+  },
+  {
+   "id": "h-server-rename-dedup",
+   "kind": "harmless",
+   "made": "server",
+   "audit": false,
+   "where": null,
+   "schema": false,
+   "note": "Only a variable is renamed.",
+   "says": []
+  },
+  {
+   "id": "h-server-consent-guard-form",
+   "kind": "harmless",
+   "made": "server",
+   "audit": false,
+   "where": null,
+   "schema": false,
+   "note": "The condition is logically the same.",
+   "says": []
+  },
+  {
+   "id": "h-server-order-log",
+   "kind": "harmless",
+   "made": "server",
+   "audit": false,
+   "where": null,
+   "schema": false,
+   "note": "An extra server log line changes no data.",
+   "says": []
+  }
+ ]
+}

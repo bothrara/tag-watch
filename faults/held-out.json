@@ -1,0 +1,482 @@
+[
+ {
+  "id": "add-value-unit-price",
+  "file": "shop/track.ts",
+  "find": "push('add_to_cart', { ...money(p.price * qty),",
+  "replace": "push('add_to_cart', { ...money(p.price),",
+  "kind": "fault",
+  "note": "add_to_cart value is the unit price when more than one is added."
+ },
+ {
+  "id": "add-item-quantity-lost",
+  "file": "shop/track.ts",
+  "find": "push('add_to_cart', { ...money(p.price * qty), items: [item(p, { quantity: qty })] })",
+  "replace": "push('add_to_cart', { ...money(p.price * qty), items: [item(p)] })",
+  "kind": "fault",
+  "note": "The add_to_cart item always says quantity 1."
+ },
+ {
+  "id": "item-defaults-override",
+  "file": "shop/track.ts",
+  "find": "price: p.price, quantity: 1, ...more })",
+  "replace": "price: p.price, ...more, quantity: 1 })",
+  "kind": "fault",
+  "note": "Every item is recorded with quantity 1 even when the cart or order holds more."
+ },
+ {
+  "id": "remove-single-unit",
+  "file": "shop/Cart.vue",
+  "find": "track.remove(find(l.sku), l.qty)",
+  "replace": "track.remove(find(l.sku), 1)",
+  "kind": "fault",
+  "note": "Removing a line with several units records only one unit and its price."
+ },
+ {
+  "id": "view-cart-when-empty",
+  "file": "shop/Cart.vue",
+  "find": "if (shop.lines.length) track.cart()",
+  "replace": "track.cart()",
+  "kind": "fault",
+  "note": "view_cart is sent for an empty cart."
+ },
+ {
+  "id": "payment-type-fixed-card",
+  "file": "shop/Checkout.vue",
+  "find": "track.payment(type.value)",
+  "replace": "track.payment('card')",
+  "kind": "fault",
+  "note": "Invoice customers are recorded as paying by card."
+ },
+ {
+  "id": "payment-after-leaving",
+  "file": "shop/Checkout.vue",
+  "find": "  track.payment(type.value)\n  location.href = '/pay/' + id",
+  "replace": "  location.href = '/pay/' + id\n  setTimeout(() => track.payment(type.value), 1000)",
+  "kind": "fault",
+  "note": "The page leaves before the timer fires, so add_payment_info is lost."
+ },
+ {
+  "id": "purchase-guard-per-time",
+  "file": "shop/track.ts",
+  "find": "const key = 'bought ' + o.id",
+  "replace": "const key = 'bought ' + Date.now()",
+  "kind": "fault",
+  "note": "Reloading the thank-you page sends the purchase and ads conversion again."
+ },
+ {
+  "id": "purchase-guard-one-per-browser",
+  "file": "shop/track.ts",
+  "find": "const key = 'bought ' + o.id",
+  "replace": "const key = 'bought'",
+  "kind": "fault",
+  "note": "The browser never sends a second order, so it lacks a session and an ads conversion."
+ },
+ {
+  "id": "purchase-value-subtotal",
+  "file": "shop/track.ts",
+  "find": "...money(o.total), tax: o.tax",
+  "replace": "...money(o.subtotal), tax: o.tax",
+  "kind": "fault",
+  "note": "Purchase value is the subtotal and not what the customer paid."
+ },
+ {
+  "id": "purchase-tax-shipping-swapped",
+  "file": "shop/track.ts",
+  "find": "tax: o.tax, shipping: o.shipping,",
+  "replace": "tax: o.shipping, shipping: o.tax,",
+  "kind": "fault",
+  "note": "Tax and shipping are recorded in each other's place."
+ },
+ {
+  "id": "purchase-coupon-from-discount",
+  "file": "shop/track.ts",
+  "find": "coupon: o.coupon, items:",
+  "replace": "coupon: o.discount ? String(o.discount) : '', items:",
+  "kind": "fault",
+  "note": "Orders with a coupon record the discount amount as the coupon code."
+ },
+ {
+  "id": "purchase-items-from-cart",
+  "file": "shop/track.ts",
+  "find": "items: o.lines.map(l => item(find(l.sku), { quantity: l.qty, price: l.price })) })",
+  "replace": "items: basket() })",
+  "kind": "fault",
+  "note": "The cart is already emptied, so the purchase has no items."
+ },
+ {
+  "id": "list-positions-sorted",
+  "file": "shop/List.vue",
+  "find": "if (shown.length) track.list(list, shown)",
+  "replace": "if (shown.length) track.list(list, [...shown].sort((a, b) => a.price - b.price))",
+  "kind": "fault",
+  "note": "List positions follow price order while the page shows catalog order."
+ },
+ {
+  "id": "select-list-from-search",
+  "file": "shop/List.vue",
+  "find": "track.select(list, p, i)",
+  "replace": "track.select(props.category ? list : 'home_popular', p, i)",
+  "kind": "fault",
+  "note": "A product opened from search results is credited to the home list."
+ },
+ {
+  "id": "search-results-catalog-size",
+  "file": "shop/List.vue",
+  "find": "track.search(props.term, shown.length)",
+  "replace": "track.search(props.term, products.length)",
+  "kind": "fault",
+  "note": "Every search reports the whole catalog as its result count."
+ },
+ {
+  "id": "search-term-url-encoded",
+  "file": "shop/List.vue",
+  "find": "track.search(props.term, shown.length)",
+  "replace": "track.search(encodeURIComponent(props.term), shown.length)",
+  "kind": "fault",
+  "note": "Terms with spaces or symbols are recorded percent-encoded."
+ },
+ {
+  "id": "page-path-with-query",
+  "file": "shop/track.ts",
+  "find": "page_path: location.pathname,",
+  "replace": "page_path: location.pathname + location.search,",
+  "kind": "fault",
+  "note": "The search page path carries the query string."
+ },
+ {
+  "id": "consent-not-replayed",
+  "file": "shop/App.vue",
+  "find": "if (shop.consent) window.dataLayer.push({ event: 'consent_update', analytics: shop.consent })\n",
+  "replace": "",
+  "kind": "fault",
+  "note": "After a reload or return from payment, a visitor who accepted is no longer tracked."
+ },
+ {
+  "id": "login-method-is-address",
+  "file": "shop/App.vue",
+  "find": "track.login('email')",
+  "replace": "track.login(shop.user!)",
+  "kind": "fault",
+  "note": "The login method holds the visitor's address, stored as a placeholder, instead of email."
+ },
+ {
+  "id": "experiment-variant-truthiness",
+  "file": "shop/Product.vue",
+  "find": "track.experiment('delivery_badge', shop.variant)",
+  "replace": "track.experiment('delivery_badge', shop.variant ? 'fast_badge' : 'control')",
+  "kind": "fault",
+  "note": "Control visitors are recorded as having seen the badge."
+ },
+ {
+  "id": "add-cumulative-quantity",
+  "file": "shop/Product.vue",
+  "find": "track.add(p, qty.value)",
+  "replace": "track.add(p, shop.lines.find(l => l.sku === p.sku)!.qty)",
+  "kind": "fault",
+  "note": "Adding a product already in the cart records the cart total and not the amount added."
+ },
+ {
+  "id": "checkout-event-on-pay",
+  "file": "shop/Checkout.vue",
+  "find": "  track.checkout()\n})\nasync function pay() {",
+  "replace": "})\nasync function pay() {\n  track.checkout()",
+  "kind": "fault",
+  "note": "begin_checkout is sent only when the customer pays, so abandoned checkouts are missing."
+ },
+ {
+  "id": "client-id-not-persisted",
+  "file": "shop/store.ts",
+  "find": "['consent', 'user', 'client', 'variant'] as const",
+  "replace": "['consent', 'user', 'variant'] as const",
+  "kind": "fault",
+  "note": "The client id is never stored, so every visitor's browser hits say unknown."
+ },
+ {
+  "id": "value-rounded-to-dollars",
+  "file": "shop/track.ts",
+  "find": "({ currency: 'USD', value: cents(value) })",
+  "replace": "({ currency: 'USD', value: Math.round(value) })",
+  "kind": "fault",
+  "note": "Event values are rounded to whole dollars."
+ },
+ {
+  "id": "consent-default-granted",
+  "file": "tags/manager.ts",
+  "find": "let consent: string | null = null",
+  "replace": "let consent: string | null = 'granted'",
+  "kind": "fault",
+  "note": "Events are sent before the visitor has chosen."
+ },
+ {
+  "id": "queue-flushed-on-decline",
+  "file": "tags/manager.ts",
+  "find": "if (consent === 'granted') old.forEach(w => fire(w.e, w.page))",
+  "replace": "old.forEach(w => fire(w.e, w.page))",
+  "kind": "fault",
+  "note": "Declining sends all the events that were waiting."
+ },
+ {
+  "id": "queued-page-overwritten",
+  "file": "tags/manager.ts",
+  "find": "old.forEach(w => fire(w.e, w.page))",
+  "replace": "old.forEach(w => fire(w.e, location.href))",
+  "kind": "fault",
+  "note": "Events held for late consent are recorded on the page where consent was given."
+ },
+ {
+  "id": "falsy-params-dropped",
+  "file": "tags/manager.ts",
+  "find": "k === 'items' || v === undefined || v === ''",
+  "replace": "k === 'items' || !v",
+  "kind": "fault",
+  "note": "Zero shipping and zero search results are missing from the record."
+ },
+ {
+  "id": "item-slots-zero-based",
+  "file": "tags/manager.ts",
+  "find": "q.set('pr' + (i + 1),",
+  "replace": "q.set('pr' + i,",
+  "kind": "fault",
+  "note": "The first item of every event is lost on the server."
+ },
+ {
+  "id": "list-items-capped",
+  "file": "tags/manager.ts",
+  "find": "e.items?.forEach(",
+  "replace": "e.items?.slice(0, 5).forEach(",
+  "kind": "fault",
+  "note": "Lists, carts and orders longer than five items are cut short."
+ },
+ {
+  "id": "session-not-saved",
+  "file": "tags/manager.ts",
+  "find": "  sessionStorage.setItem('session', session)\n",
+  "replace": "",
+  "kind": "fault",
+  "note": "Every full page load starts a new session."
+ },
+ {
+  "id": "client-id-keeps-quotes",
+  "file": "tags/manager.ts",
+  "find": "const client = JSON.parse(localStorage.getItem('client') ?? '\"unknown\"')",
+  "replace": "const client = localStorage.getItem('client') ?? 'unknown'",
+  "kind": "fault",
+  "note": "Browser hits carry a quoted client id that does not match the order's client."
+ },
+ {
+  "id": "send-batched-late",
+  "file": "tags/manager.ts",
+  "find": "} else if (consent === 'granted') fire(e, location.href)",
+  "replace": "} else if (consent === 'granted') setTimeout(() => fire(e, location.href), 1000)",
+  "kind": "fault",
+  "note": "Events just before leaving the page, such as add_payment_info, are lost."
+ },
+ {
+  "id": "ads-counts-payment-step",
+  "file": "tags/container.json",
+  "find": "\"events\": [\"purchase\"], \"label\"",
+  "replace": "\"events\": [\"purchase\", \"add_payment_info\"], \"label\"",
+  "kind": "fault",
+  "note": "Ads records a conversion when the customer only continues to payment."
+ },
+ {
+  "id": "server-purchase-not-replaced",
+  "file": "server/collect.ts",
+  "find": "    if (old >= 0) s.events.splice(old, 1) ",
+  "replace": "    ",
+  "kind": "fault",
+  "note": "Each order is stored twice, once from the server and once from the browser."
+ },
+ {
+  "id": "server-purchase-always-wins",
+  "file": "server/collect.ts",
+  "find": "if (old >= 0 && s.events[old].source === 'browser') return",
+  "replace": "if (old >= 0) return",
+  "kind": "fault",
+  "note": "The browser purchase is rejected, so orders have no session or page."
+ },
+ {
+  "id": "server-purchase-without-consent",
+  "file": "server/collect.ts",
+  "find": "if (o.consent !== 'granted') return",
+  "replace": "if (o.consent === 'denied') return",
+  "kind": "fault",
+  "note": "Orders from visitors who never accepted are recorded."
+ },
+ {
+  "id": "quantity-kept-as-text",
+  "file": "server/collect.ts",
+  "find": "new Set(['price', 'quantity', 'index'])",
+  "replace": "new Set(['price', 'index'])",
+  "kind": "fault",
+  "note": "Item quantity is stored as a string."
+ },
+ {
+  "id": "currency-key-renamed",
+  "file": "server/collect.ts",
+  "find": "params.currency = v",
+  "replace": "params.cu = v",
+  "kind": "fault",
+  "note": "Browser events are stored without a currency field."
+ },
+ {
+  "id": "phone-scrub-eats-ids",
+  "file": "server/collect.ts",
+  "find": "export const clean = (s: string) => s.replace(EMAIL, '[email]')",
+  "replace": "export const clean = (s: string) => s.replace(EMAIL, '[email]').replace(/\\d{5,}/g, '[phone]')",
+  "kind": "fault",
+  "note": "Order numbers look like phone numbers to the scrubber and are destroyed."
+ },
+ {
+  "id": "dedup-too-broad",
+  "file": "server/collect.ts",
+  "find": "s.events.some(e => e.event_id === row.event_id)",
+  "replace": "s.events.some(e => e.event_name === row.event_name && e.session_id === row.session_id && e.page === row.page)",
+  "kind": "fault",
+  "note": "Real repeat actions on the same page are thrown away as duplicates."
+ },
+ {
+  "id": "item-split-on-comma",
+  "file": "server/collect.ts",
+  "find": "v.split('~')",
+  "replace": "v.split(/[~,]/)",
+  "kind": "fault",
+  "note": "Product names containing a comma are cut off."
+ },
+ {
+  "id": "numbers-parsed-as-integers",
+  "file": "server/collect.ts",
+  "find": "params[k.slice(4)] = Number(v)",
+  "replace": "params[k.slice(4)] = parseInt(v, 10)",
+  "kind": "fault",
+  "note": "Value, tax and shipping lose their cents."
+ },
+ {
+  "id": "client-id-from-session",
+  "file": "server/collect.ts",
+  "find": "client_id: q.get('cid') ?? ''",
+  "replace": "client_id: q.get('sid') ?? ''",
+  "kind": "fault",
+  "note": "The session id is stored as the client id."
+ },
+ {
+  "id": "h-value-operand-order",
+  "file": "shop/track.ts",
+  "find": "push('add_to_cart', { ...money(p.price * qty),",
+  "replace": "push('add_to_cart', { ...money(qty * p.price),",
+  "kind": "harmless",
+  "note": "Multiplication order does not change the value."
+ },
+ {
+  "id": "h-purchase-param-order",
+  "file": "shop/track.ts",
+  "find": "tax: o.tax, shipping: o.shipping, coupon: o.coupon,",
+  "replace": "coupon: o.coupon, shipping: o.shipping, tax: o.tax,",
+  "kind": "harmless",
+  "note": "Only the order of the parameters changes."
+ },
+ {
+  "id": "h-purchase-item-key-order",
+  "file": "shop/track.ts",
+  "find": "{ quantity: l.qty, price: l.price })) })",
+  "replace": "{ price: l.price, quantity: l.qty })) })",
+  "kind": "harmless",
+  "note": "Only the order of the item overrides changes."
+ },
+ {
+  "id": "h-purchase-guard-null-check",
+  "file": "shop/track.ts",
+  "find": "if (localStorage.getItem(key)) return",
+  "replace": "if (localStorage.getItem(key) !== null) return",
+  "kind": "harmless",
+  "note": "The stored flag is always '1', so both checks agree."
+ },
+ {
+  "id": "h-select-index-lookup",
+  "file": "shop/List.vue",
+  "find": "track.select(list, p, i)",
+  "replace": "track.select(list, p, shown.indexOf(p))",
+  "kind": "harmless",
+  "note": "The position found by lookup equals the loop index."
+ },
+ {
+  "id": "h-thanks-clear-after-track",
+  "file": "shop/Thanks.vue",
+  "find": "  shop.lines = []\n  track.purchase(order.value!)",
+  "replace": "  track.purchase(order.value!)\n  shop.lines = []",
+  "kind": "harmless",
+  "note": "The purchase is built from the order, so emptying the cart later changes nothing."
+ },
+ {
+  "id": "h-cart-empty-wording",
+  "file": "shop/Cart.vue",
+  "find": "Your cart is empty.",
+  "replace": "There is nothing in your cart yet.",
+  "kind": "harmless",
+  "note": "Only the empty cart message changes."
+ },
+ {
+  "id": "h-subtotal-loop",
+  "file": "shop/store.ts",
+  "find": "export const subtotal = () => cents(shop.lines.reduce((s, l) => s + find(l.sku).price * l.qty, 0))",
+  "replace": "export const subtotal = () => {\n  let sum = 0\n  for (const line of shop.lines) sum += line.qty * find(line.sku).price\n  return cents(sum)\n}",
+  "kind": "harmless",
+  "note": "The loop computes the same rounded sum."
+ },
+ {
+  "id": "h-grid-spacing",
+  "file": "shop/index.html",
+  "find": "gap:1rem}ul.items li{border:1px solid #ccd3d3;border-radius:6px;padding:.8rem}",
+  "replace": "gap:1.25rem}ul.items li{border:1px solid #ccd3d3;border-radius:10px;padding:1rem}",
+  "kind": "harmless",
+  "note": "Only styling changes."
+ },
+ {
+  "id": "h-tags-start-later",
+  "file": "shop/main.ts",
+  "find": "window.dataLayer), 60)",
+  "replace": "window.dataLayer), 90)",
+  "kind": "harmless",
+  "note": "Early events still wait in the data layer until the tags start."
+ },
+ {
+  "id": "h-manager-debug-log",
+  "file": "tags/manager.ts",
+  "find": "  function fire(e: any, page: string) {\n",
+  "replace": "  function fire(e: any, page: string) {\n    console.debug('tag', e.event)\n",
+  "kind": "harmless",
+  "note": "An extra console line changes no hit."
+ },
+ {
+  "id": "h-manager-rename-queue",
+  "file": "tags/manager.ts",
+  "find": "const old = waiting.splice(0)\n      if (consent === 'granted') old.forEach(w => fire(w.e, w.page))",
+  "replace": "const held = waiting.splice(0)\n      if (consent === 'granted') held.forEach(h => fire(h.e, h.page))",
+  "kind": "harmless",
+  "note": "Only variable names change."
+ },
+ {
+  "id": "h-server-rename-dedup",
+  "file": "server/collect.ts",
+  "find": "const old = s.events.findIndex(e => e.event_name === 'purchase' && e.params.transaction_id === row.params.transaction_id)\n    if (old >= 0 && s.events[old].source === 'browser') return void s.rejected.push({ why: 'order counted already', query })\n    if (old >= 0) s.events.splice(old, 1)",
+  "replace": "const at = s.events.findIndex(e => e.event_name === 'purchase' && e.params.transaction_id === row.params.transaction_id)\n    if (at >= 0 && s.events[at].source === 'browser') return void s.rejected.push({ why: 'order counted already', query })\n    if (at >= 0) s.events.splice(at, 1)",
+  "kind": "harmless",
+  "note": "Only a variable is renamed."
+ },
+ {
+  "id": "h-server-consent-guard-form",
+  "file": "server/collect.ts",
+  "find": "if (o.consent !== 'granted') return",
+  "replace": "if (!(o.consent === 'granted')) return",
+  "kind": "harmless",
+  "note": "The condition is logically the same."
+ },
+ {
+  "id": "h-server-order-log",
+  "file": "server/serve.ts",
+  "find": "s.orders.push(o); return",
+  "replace": "s.orders.push(o); console.log('order', o.id); return",
+  "kind": "harmless",
+  "note": "An extra server log line changes no data."
+ }
+]

@@ -1,0 +1,345 @@
+{
+ "summary": {
+  "set": "own",
+  "faults": 20,
+  "audit_found": 20,
+  "right_place": 20,
+  "schema_found": 3,
+  "harmless": 5,
+  "audit_false_alarms": 0,
+  "schema_false_alarms": 0,
+  "not_run": 0
+ },
+ "results": [
+  {
+   "id": "price-in-cents",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": true,
+   "note": "value is in cents",
+   "says": [
+    "page view_item: value is 1635, should be 16.35",
+    "page view_item: value 1635 is not the sum of the items 16.35",
+    "page add_to_cart: value is 8175, should be 81.75",
+    "page add_to_cart: value 8175 is not the sum of the items 81.75"
+   ]
+  },
+  {
+   "id": "add-ignores-quantity",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": false,
+   "note": "quantity above 1 is lost in add_to_cart",
+   "says": [
+    "page add_to_cart: value is 16.35, should be 81.75",
+    "page add_to_cart: item quantity is 1, should be 5",
+    "page add_to_cart: value is 12.6, should be 25.2",
+    "page add_to_cart: item quantity is 1, should be 2"
+   ]
+  },
+  {
+   "id": "purchase-on-reload",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": false,
+   "note": "a reload counts the order again",
+   "says": [
+    "page purchase: sent 3 times although it happened 2 times",
+    "server purchase: arrived but was not stored"
+   ]
+  },
+  {
+   "id": "purchase-subtotal",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": false,
+   "note": "purchase value without tax and discount",
+   "says": [
+    "page purchase: value is 21.8, should be 31.98",
+    "page purchase: value is 99.95, should be 110.19",
+    "page purchase: value is 149.99, should be 165.36",
+    "page purchase: value is 54.25, should be 61.77"
+   ]
+  },
+  {
+   "id": "payment-after-leave",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": false,
+   "note": "event comes after the page is gone",
+   "says": [
+    "page add_payment_info: sent 0 times, happened 1 times",
+    "page add_payment_info: sent 0 times, happened 2 times"
+   ]
+  },
+  {
+   "id": "view-in-setup",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": true,
+   "note": "empty cart is reported as viewed",
+   "says": [
+    "page view_cart: sent 2 times although it happened 1 times",
+    "page view_cart: items is not items: []"
+   ]
+  },
+  {
+   "id": "select-off-by-one",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": false,
+   "note": "position is one too high",
+   "says": [
+    "page select_item: item index is 1, should be 0",
+    "page select_item: item index is 6, should be 5",
+    "page select_item: item index is 2, should be 1",
+    "page select_item: item index is 3, should be 2"
+   ]
+  },
+  {
+   "id": "remove-after",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": false,
+   "note": "removed quantity is 0",
+   "says": [
+    "page remove_from_cart: value is 0, should be 37.8",
+    "page remove_from_cart: item quantity is 0, should be 3",
+    "page remove_from_cart: value is 0, should be 41.6",
+    "page remove_from_cart: item quantity is 0, should be 4"
+   ]
+  },
+  {
+   "id": "mail-as-method",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": true,
+   "note": "email address in the login event",
+   "says": [
+    "page login: method is \"dana.reed@example.com\", should be \"email\"",
+    "page login: method has a value outside the plan: \"dana.reed@example.com\"",
+    "page login: carries private data",
+    "server login: method is \"[email]\", should be \"dana.reed@example.com\""
+   ]
+  },
+  {
+   "id": "fetch-instead-of-beacon",
+   "kind": "fault",
+   "made": "tag",
+   "audit": true,
+   "where": "tag",
+   "schema": false,
+   "note": "hits right before leaving are lost",
+   "says": [
+    "tag add_payment_info: in the data layer but never sent"
+   ]
+  },
+  {
+   "id": "tag-misses-remove",
+   "kind": "fault",
+   "made": "tag",
+   "audit": true,
+   "where": "tag",
+   "schema": false,
+   "note": "tag has no trigger for remove_from_cart",
+   "says": [
+    "tag remove_from_cart: in the data layer but never sent"
+   ]
+  },
+  {
+   "id": "consent-ignored",
+   "kind": "fault",
+   "made": "tag",
+   "audit": true,
+   "where": "tag",
+   "schema": false,
+   "note": "hits before consent",
+   "says": [
+    "tag *: 12 hits without consent",
+    "server *: 11 events stored without consent",
+    "tag *: 2 hits without consent",
+    "server *: 2 events stored without consent"
+   ]
+  },
+  {
+   "id": "early-events-dropped",
+   "kind": "fault",
+   "made": "tag",
+   "audit": true,
+   "where": "tag",
+   "schema": false,
+   "note": "events before accept are dropped",
+   "says": [
+    "tag page_view: in the data layer but never sent",
+    "tag view_item_list: in the data layer but never sent",
+    "tag search: in the data layer but never sent",
+    "tag select_item: in the data layer but never sent"
+   ]
+  },
+  {
+   "id": "waiting-page",
+   "kind": "fault",
+   "made": "tag",
+   "audit": true,
+   "where": "tag",
+   "schema": false,
+   "note": "late consent gives the wrong page",
+   "says": [
+    "tag page_view: page is http://127.0.0.1:60290/p/WB1008, should be http://127.0.0.1:60290/c/fasteners",
+    "tag view_item_list: page is http://127.0.0.1:60290/p/WB1008, should be http://127.0.0.1:60290/c/fasteners",
+    "tag page_view: page is http://127.0.0.1:60290/p/WB1008, should be http://127.0.0.1:60290/search?q=gloves",
+    "tag search: page is http://127.0.0.1:60290/p/WB1008, should be http://127.0.0.1:60290/search?q=gloves"
+   ]
+  },
+  {
+   "id": "no-old-events",
+   "kind": "fault",
+   "made": "tag",
+   "audit": true,
+   "where": "tag",
+   "schema": false,
+   "note": "events before the manager loads are lost",
+   "says": [
+    "tag page_view: in the data layer but never sent",
+    "tag view_item: in the data layer but never sent",
+    "tag experiment_view: in the data layer but never sent",
+    "tag add_to_cart: in the data layer but never sent"
+   ]
+  },
+  {
+   "id": "coupon-dropped",
+   "kind": "fault",
+   "made": "server",
+   "audit": true,
+   "where": "server",
+   "schema": false,
+   "note": "coupon is not stored",
+   "says": [
+    "server purchase: coupon is \"\", should be \"SAVE10\"",
+    "server purchase: order coupon is \"\", should be \"SAVE10\""
+   ]
+  },
+  {
+   "id": "first-item-only",
+   "kind": "fault",
+   "made": "server",
+   "audit": true,
+   "where": "server",
+   "schema": false,
+   "note": "only the first item is stored",
+   "says": [
+    "server view_item_list: items: 1 instead of 4",
+    "server view_cart: items: 1 instead of 2",
+    "server view_item_list: items: 1 instead of 6",
+    "server view_item_list: items: 1 instead of 2"
+   ]
+  },
+  {
+   "id": "server-and-browser",
+   "kind": "fault",
+   "made": "server",
+   "audit": true,
+   "where": "server",
+   "schema": false,
+   "note": "order is stored twice",
+   "says": [
+    "server purchase: order counted more than once"
+   ]
+  },
+  {
+   "id": "no-server-order",
+   "kind": "fault",
+   "made": "server",
+   "audit": true,
+   "where": "server",
+   "schema": false,
+   "note": "order of a blocked browser is lost",
+   "says": [
+    "server purchase: paid order is missing"
+   ]
+  },
+  {
+   "id": "tax-shipping-swapped",
+   "kind": "fault",
+   "made": "page",
+   "audit": true,
+   "where": "page",
+   "schema": false,
+   "note": "tax and shipping are swapped",
+   "says": [
+    "page purchase: tax is 7.95, should be 2.23",
+    "page purchase: shipping is 2.23, should be 7.95",
+    "page purchase: tax is 0, should be 10.24",
+    "page purchase: shipping is 10.24, should be 0"
+   ]
+  },
+  {
+   "id": "rename",
+   "kind": "harmless",
+   "made": "page",
+   "audit": false,
+   "where": null,
+   "schema": false,
+   "note": "renamed variable",
+   "says": []
+  },
+  {
+   "id": "reorder",
+   "kind": "harmless",
+   "made": "page",
+   "audit": false,
+   "where": null,
+   "schema": false,
+   "note": "other order of fields",
+   "says": []
+  },
+  {
+   "id": "style",
+   "kind": "harmless",
+   "made": "page",
+   "audit": false,
+   "where": null,
+   "schema": false,
+   "note": "style only",
+   "says": []
+  },
+  {
+   "id": "later-tags",
+   "kind": "harmless",
+   "made": "page",
+   "audit": false,
+   "where": null,
+   "schema": false,
+   "note": "tags load a little later",
+   "says": []
+  },
+  {
+   "id": "server-log",
+   "kind": "harmless",
+   "made": "server",
+   "audit": false,
+   "where": null,
+   "schema": false,
+   "note": "extra line",
+   "says": []
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+[
+ {"sku":"WB1001","name":"Cordless drill 18V","category":"drills","brand":"Ridgeway","price":149.99},
+ {"sku":"WB1002","name":"Hammer drill 20V","category":"drills","brand":"Holt","price":189.5},
+ {"sku":"WB1003","name":"Right angle drill","category":"drills","brand":"Norcraft","price":132},
+ {"sku":"WB1004","name":"Drill bit set, 29 pieces","category":"drills","brand":"Ridgeway","price":54.25},
+ {"sku":"WB1005","name":"Step drill bit","category":"drills","brand":"Holt","price":18.75},
+ {"sku":"WB1006","name":"Impact driver 12V","category":"drills","brand":"Norcraft","price":99.95},
+ {"sku":"WB1007","name":"Nitrile gloves, box of 100","category":"gloves","brand":"Ridgeway","price":14.49},
+ {"sku":"WB1008","name":"Cut resistant gloves","category":"gloves","brand":"Holt","price":11.2},
+ {"sku":"WB1009","name":"Leather work gloves","category":"gloves","brand":"Norcraft","price":19.99},
+ {"sku":"WB1010","name":"Winter work gloves","category":"gloves","brand":"Ridgeway","price":16.35},
+ {"sku":"WB1011","name":"Chemical resistant gloves","category":"gloves","brand":"Holt","price":8.9},
+ {"sku":"WB1012","name":"Welding gloves","category":"gloves","brand":"Norcraft","price":27.45},
+ {"sku":"WB1013","name":"Hex bolt M8, pack of 50","category":"fasteners","brand":"Ridgeway","price":12.6},
+ {"sku":"WB1014","name":"Wood screws, pack of 200","category":"fasteners","brand":"Holt","price":9.35},
+ {"sku":"WB1015","name":"Lock washers, pack of 100","category":"fasteners","brand":"Norcraft","price":6.1},
+ {"sku":"WB1016","name":"Anchor bolts, pack of 25","category":"fasteners","brand":"Ridgeway","price":21.8},
+ {"sku":"WB1017","name":"Threaded rod 1 m","category":"fasteners","brand":"Holt","price":7.25},
+ {"sku":"WB1018","name":"Wing nuts, pack of 50","category":"fasteners","brand":"Norcraft","price":10.4}
+]

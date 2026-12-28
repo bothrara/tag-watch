@@ -1,0 +1,202 @@
+[
+ {
+  "id": "price-in-cents",
+  "file": "shop/track.ts",
+  "find": "const money = (value: number) => ({ currency: 'USD', value: cents(value) })",
+  "replace": "const money = (value: number) => ({ currency: 'USD', value: Math.round(value * 100) })",
+  "kind": "fault",
+  "note": "value is in cents"
+ },
+ {
+  "id": "add-ignores-quantity",
+  "file": "shop/track.ts",
+  "find": "...money(p.price * qty), items: [item(p, { quantity: qty })] }),\n  remove",
+  "replace": "...money(p.price), items: [item(p)] }),\n  remove",
+  "kind": "fault",
+  "note": "quantity above 1 is lost in add_to_cart"
+ },
+ {
+  "id": "purchase-on-reload",
+  "file": "shop/track.ts",
+  "find": "    if (localStorage.getItem(key)) return\n",
+  "replace": "",
+  "kind": "fault",
+  "note": "a reload counts the order again"
+ },
+ {
+  "id": "purchase-subtotal",
+  "file": "shop/track.ts",
+  "find": "...money(o.total), tax",
+  "replace": "...money(o.subtotal), tax",
+  "kind": "fault",
+  "note": "purchase value without tax and discount"
+ },
+ {
+  "id": "payment-after-leave",
+  "file": "shop/Checkout.vue",
+  "find": "  track.payment(type.value)\n  location.href = '/pay/' + id",
+  "replace": "  location.href = '/pay/' + id\n  setTimeout(() => track.payment(type.value), 1500)",
+  "kind": "fault",
+  "note": "event comes after the page is gone"
+ },
+ {
+  "id": "view-in-setup",
+  "file": "shop/Cart.vue",
+  "find": "  if (shop.lines.length) track.cart()",
+  "replace": "  track.cart()",
+  "kind": "fault",
+  "note": "empty cart is reported as viewed"
+ },
+ {
+  "id": "select-off-by-one",
+  "file": "shop/List.vue",
+  "find": "@click.prevent=\"open(p, i)\"",
+  "replace": "@click.prevent=\"open(p, i + 1)\"",
+  "kind": "fault",
+  "note": "position is one too high"
+ },
+ {
+  "id": "remove-after",
+  "file": "shop/Cart.vue",
+  "find": "  track.remove(find(l.sku), l.qty)\n  remove(l.sku)",
+  "replace": "  remove(l.sku)\n  l.qty = 0\n  track.remove(find(l.sku), l.qty)",
+  "kind": "fault",
+  "note": "removed quantity is 0"
+ },
+ {
+  "id": "mail-as-method",
+  "file": "shop/App.vue",
+  "find": "track.login('email')",
+  "replace": "track.login(email.value)",
+  "kind": "fault",
+  "note": "email address in the login event"
+ },
+ {
+  "id": "fetch-instead-of-beacon",
+  "file": "tags/manager.ts",
+  "find": "navigator.sendBeacon('/g/collect?' + encode(c.measurement_id, client, session, page, e))",
+  "replace": "setTimeout(() => fetch('/g/collect?' + encode(c.measurement_id, client, session, page, e), { method: 'POST' }), 40)",
+  "kind": "fault",
+  "note": "hits right before leaving are lost"
+ },
+ {
+  "id": "tag-misses-remove",
+  "file": "tags/container.json",
+  "find": "\"remove_from_cart\", ",
+  "replace": "",
+  "kind": "fault",
+  "note": "tag has no trigger for remove_from_cart"
+ },
+ {
+  "id": "consent-ignored",
+  "file": "tags/manager.ts",
+  "find": "else if (consent === null) waiting.push({ e, page: location.href })",
+  "replace": "else if (consent === null) fire(e, location.href)",
+  "kind": "fault",
+  "note": "hits before consent"
+ },
+ {
+  "id": "early-events-dropped",
+  "file": "tags/manager.ts",
+  "find": "if (consent === 'granted') old.forEach(w => fire(w.e, w.page))",
+  "replace": "",
+  "kind": "fault",
+  "note": "events before accept are dropped"
+ },
+ {
+  "id": "waiting-page",
+  "file": "tags/manager.ts",
+  "find": "old.forEach(w => fire(w.e, w.page))",
+  "replace": "old.forEach(w => fire(w.e, location.href))",
+  "kind": "fault",
+  "note": "late consent gives the wrong page"
+ },
+ {
+  "id": "no-old-events",
+  "file": "tags/manager.ts",
+  "find": "  layer.slice().forEach(handle)\n",
+  "replace": "",
+  "kind": "fault",
+  "note": "events before the manager loads are lost"
+ },
+ {
+  "id": "coupon-dropped",
+  "file": "server/collect.ts",
+  "find": "else if (k.startsWith('ep.')) params",
+  "replace": "else if (k.startsWith('ep.') && k !== 'ep.coupon') params",
+  "kind": "fault",
+  "note": "coupon is not stored"
+ },
+ {
+  "id": "first-item-only",
+  "file": "server/collect.ts",
+  "find": "else if (/^pr\\d+$/.test(k)) {",
+  "replace": "else if (k === 'pr1') {",
+  "kind": "fault",
+  "note": "only the first item is stored"
+ },
+ {
+  "id": "server-and-browser",
+  "file": "server/collect.ts",
+  "find": "if (old >= 0) s.events.splice(old, 1)",
+  "replace": "",
+  "kind": "fault",
+  "note": "order is stored twice"
+ },
+ {
+  "id": "no-server-order",
+  "file": "server/serve.ts",
+  "find": "if (!o.paid) paid(s, o, bySku)",
+  "replace": "o.paid = true",
+  "kind": "fault",
+  "note": "order of a blocked browser is lost"
+ },
+ {
+  "id": "tax-shipping-swapped",
+  "file": "shop/track.ts",
+  "find": "tax: o.tax, shipping: o.shipping, coupon",
+  "replace": "tax: o.shipping, shipping: o.tax, coupon",
+  "kind": "fault",
+  "note": "tax and shipping are swapped"
+ },
+ {
+  "id": "rename",
+  "file": "shop/track.ts",
+  "find": "const basket = () => shop.lines.map(l => item(find(l.sku), { quantity: l.qty }))",
+  "replace": "const basket = () => shop.lines.map(line => item(find(line.sku), { quantity: line.qty }))",
+  "kind": "harmless",
+  "note": "renamed variable"
+ },
+ {
+  "id": "reorder",
+  "file": "shop/track.ts",
+  "find": "{ currency: 'USD', value: cents(value) }",
+  "replace": "{ value: cents(value), currency: 'USD' }",
+  "kind": "harmless",
+  "note": "other order of fields"
+ },
+ {
+  "id": "style",
+  "file": "shop/List.vue",
+  "find": "{{ p.brand }}<br>",
+  "replace": "<i>{{ p.brand }}</i><br>",
+  "kind": "harmless",
+  "note": "style only"
+ },
+ {
+  "id": "later-tags",
+  "file": "shop/main.ts",
+  "find": "window.dataLayer), 60)",
+  "replace": "window.dataLayer), 90)",
+  "kind": "harmless",
+  "note": "tags load a little later"
+ },
+ {
+  "id": "server-log",
+  "file": "server/collect.ts",
+  "find": "  s.events.push(row)\n}",
+  "replace": "  s.events.push(row)\n  void row.at\n}",
+  "kind": "harmless",
+  "note": "extra line"
+ }
+]

@@ -1,0 +1,1 @@
+{ "compilerOptions": { "target": "ES2022", "module": "ESNext", "moduleResolution": "bundler", "strict": true, "noEmit": true, "skipLibCheck": true, "allowImportingTsExtensions": true, "resolveJsonModule": true, "lib": ["ES2022", "DOM", "DOM.Iterable"], "types": ["node"] }, "include": ["shop", "tags", "server", "audit", "faults", "monitor", "tests"], "exclude": [".work"] }
