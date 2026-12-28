@@ -17,7 +17,7 @@ Playwright sends seven visitors through the shop: one reloads the thank-you page
 Each step writes down what happened **from what the page shows**. The audit then compares four records for every event: what happened, the data layer, the hit, the stored row. The first one that differs is the place to repair:
 
 ```
-page   add_to_cart: value is 14.49, should be 43.47
+page   add_to_cart: value is 19.99, should be 59.97
 tag    add_payment_info: in the data layer but never sent
 server purchase: paid order is missing
 ```
